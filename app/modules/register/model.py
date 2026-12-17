@@ -1,7 +1,7 @@
 import enum
-from datetime import datetime, timedelta
+from datetime import timedelta
 
-from sqlalchemy import Boolean, DateTime, Enum, Integer, String
+from sqlalchemy import Boolean, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -23,7 +23,7 @@ class GenderEnum(str, enum.Enum):
 
 
 class Register(Base, UUIDTimestampMixin):
-    __tablename__ = "register"
+    __tablename__ = "registers"
 
     register_first_name: Mapped[str] = mapped_column(String(120), nullable=False)
     register_last_name: Mapped[str] = mapped_column(String(120), nullable=False)
