@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+build/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
+venv/
+.vscode/
+uploads/
