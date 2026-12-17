@@ -3,13 +3,15 @@ from fastapi import HTTPException,status
 import secrets
 
 from app.modules.register.schema import RegisterCreate,RegisterRead
+from app.modules.register.repository import RegisterRepository
+from app.modules.users.repository import UserRepository
 
 _CODE_ATTEMPTS = 5
 
 class CodeGenerate:
 
-    def __init__(self):
-        pass
+    def __init__(self,code_repo:RegisterRepository):
+        self.code_repo = code_repo
 
     @staticmethod
     def _generate_code_verify() -> str:
@@ -19,7 +21,7 @@ class CodeGenerate:
         code_user: str | None = None
         for _ in range(_CODE_ATTEMPTS):
             candidate = self._generate_code_verify()
-            if not await self.get_by_code(candidate):
+            if not await self.code_repo.get_by_code(candidate):
                 code_user = candidate
                 break
 
@@ -32,8 +34,15 @@ class CodeGenerate:
 
 
 class RegisterService:
-    def __init__(self):
-        pass
+    def __init__(
+        self,
+        code:CodeGenerate,
+        repo:RegisterRepository,
+        user_repo:UserRepository
+    ):
+        self.code = code
+        self.repo = repo
+        self.user_repo = user_repo
 
     @staticmethod
     def _normalize_email(email: str) -> str:
@@ -41,7 +50,7 @@ class RegisterService:
 
 
     async def _ensure_email_available(self, email: str) -> None:
-        if await self.repo.get_by_email(email):
+        if await self.user_repo.get_by_email(email):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Email already registered"
             )
@@ -49,7 +58,8 @@ class RegisterService:
     async def _remove_existing_pending_registration(self, email: str) -> None:
         existing_pending = await self.repo.get_by_email(email)
         if existing_pending:
-            await self.pending_repo.delete(existing_pending)
+            await self.repo.delete(existing_pending)
+        return
             
 
     async def _send_verification_email(self, email: str, code: str) -> None:
@@ -84,7 +94,7 @@ class RegisterService:
     
         await self._remove_existing_pending_registration(email)
     
-        code = await self.generate_code_verification()
+        code = await self.code.generate_code_verification()
         await self._send_verification_email(email, code)
     
         pending = await self._save_pending_registration(email, data, code)

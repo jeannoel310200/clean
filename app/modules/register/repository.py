@@ -18,3 +18,6 @@ class RegisterRepository:
             select(Register).where(Register.code_verification == code)
         )
         return result.scalar_one_or_none()
+
+
+    

@@ -7,15 +7,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.shared.models.base import UUIDTimestampMixin
 
-# Délai après lequel un code_user recherché par un tiers expire (voir
-# UserService.get_by_code et UserRead.code_expires_at).
-CODE_SEARCH_EXPIRES_AFTER = timedelta(minutes=1)
-
-
-class UserRole(str, enum.Enum):
-    admin = "admin"
-    user = "user"
-
 
 class GenderEnum(str, enum.Enum):
     MALE = "male"
